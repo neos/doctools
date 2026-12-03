@@ -13,6 +13,7 @@ namespace Neos\DocTools\Domain\Service;
  */
 
 use Neos\DocTools\Domain\Model\ArgumentDefinition;
+use Neos\Flow\Reflection\PropertyReflection;
 
 /**
  * Neos.DocTools parser for Flow Annotation classes.
@@ -41,12 +42,37 @@ class FlowAnnotationClassParser extends AbstractClassParser
     {
         $options = [];
         $classDefaultProperties = $this->classReflection->getDefaultProperties();
-        $classProperties = $this->classReflection->getProperties();
-        foreach ($classProperties as $propertyReflection) {
-            $varTags = $propertyReflection->getTagValues('var');
-            $options[] = new ArgumentDefinition($propertyReflection->getName(), array_shift($varTags), $propertyReflection->getDescription(), true, $classDefaultProperties[$propertyReflection->getName()]);
+        $constructorParameters = [];
+        if ($this->classReflection->hasMethod('__construct')) {
+            foreach ($this->classReflection->getConstructor()->getParameters() as $parameter) {
+                $constructorParameters[$parameter->getName()] = $parameter;
+            }
+        }
+        foreach ($this->classReflection->getProperties() as $propertyReflection) {
+            $propertyName = $propertyReflection->getName();
+            if ($propertyReflection->isPromoted()) {
+                $parameter = $constructorParameters[$propertyName];
+                $defaultValue = $parameter->isDefaultValueAvailable() ? $parameter->getDefaultValue() : null;
+            } else {
+                $defaultValue = $classDefaultProperties[$propertyName] ?? null;
+            }
+            $options[] = new ArgumentDefinition($propertyName, $this->parsePropertyType($propertyReflection), $propertyReflection->getDescription(), true, $defaultValue);
         }
 
         return $options;
+    }
+
+    /**
+     * Annotation classes declare their properties either with a @var tag or,
+     * since Flow 9, with a native type on a promoted constructor argument.
+     */
+    private function parsePropertyType(PropertyReflection $propertyReflection): string
+    {
+        if ($propertyReflection->isTaggedWith('var')) {
+            $varTags = $propertyReflection->getTagValues('var');
+            return (string)array_shift($varTags);
+        }
+
+        return (string)$propertyReflection->getType();
     }
 }
