@@ -1,4 +1,4 @@
-{namespace d=Neos\DocTools\ViewHelpers}.. _`{title}`:
+{escapingEnabled=false}{namespace d=Neos\DocTools\ViewHelpers}.. _`{title}`:
 
 {title -> d:format.underline(withCharacter: '=')}
 
@@ -32,13 +32,13 @@ The following reference was automatically generated from code on {f:format.date(
 
 **{command.shortDescription}**
 
-{command.description -> f:format.raw()}
+{command.description}
 
 <f:if condition="{command.arguments}">Arguments
 ^^^^^^^^^
 
 <f:for each="{command.arguments}" key="name" as="description">``{name}``
-  {description -> f:format.raw()}
+  {description}
 </f:for>
 </f:if>
 
@@ -46,7 +46,7 @@ The following reference was automatically generated from code on {f:format.date(
 ^^^^^^^
 
 <f:for each="{command.options}" key="name" as="description">``{name}``
-  {description -> f:format.raw()}
+  {description}
 </f:for>
 </f:if>
 
@@ -54,7 +54,7 @@ The following reference was automatically generated from code on {f:format.date(
 ^^^^^^^^^^^^^^^^
 
 <f:for each="{command.relatedCommands}" key="relatedCommandIdentifier" as="relatedCommandDescription">``{relatedCommandIdentifier}``
-  {relatedCommandDescription -> f:format.raw()}
+  {relatedCommandDescription}
 </f:for>
 </f:if>
 </f:for></f:for>
